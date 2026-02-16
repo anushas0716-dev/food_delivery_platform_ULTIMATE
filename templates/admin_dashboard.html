@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-3 col-lg-2 bg-dark text-white sidebar py-4">
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link text-white active" href="#overview"><i class="fas fa-tachometer-alt"></i> Overview</a></li>
+                <li class="nav-item"><a class="nav-link text-white" href="#users"><i class="fas fa-users"></i> Users</a></li>
+                <li class="nav-item"><a class="nav-link text-white" href="#restaurants"><i class="fas fa-store"></i> Restaurants</a></li>
+                <li class="nav-item"><a class="nav-link text-white" href="#orders"><i class="fas fa-shopping-cart"></i> Orders</a></li>
+                <li class="nav-item"><a class="nav-link text-white" href="#reports"><i class="fas fa-chart-bar"></i> Reports</a></li>
+            </ul>
+        </div>
+        <div class="col-md-9 col-lg-10 px-4 py-4">
+            <h1 class="h2 mb-4">Admin Dashboard</h1>
+            <div class="row mb-4">
+                <div class="col-md-3"><div class="card bg-primary text-white"><div class="card-body"><h5>Total Users</h5><h2>1,245</h2></div></div></div>
+                <div class="col-md-3"><div class="card bg-success text-white"><div class="card-body"><h5>Restaurants</h5><h2>89</h2></div></div></div>
+                <div class="col-md-3"><div class="card bg-warning text-white"><div class="card-body"><h5>Orders Today</h5><h2>156</h2></div></div></div>
+                <div class="col-md-3"><div class="card bg-danger text-white"><div class="card-body"><h5>Revenue</h5><h2>₹45,890</h2></div></div></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-4"><div class="card"><div class="card-header"><h5>Pending Approvals</h5></div>
+                    <div class="card-body"><ul class="list-group"><li class="list-group-item d-flex justify-content-between">New Restaurant: Tasty Bites<button class="btn btn-sm btn-success">Approve</button></li></ul></div></div>
+                </div>
+                <div class="col-md-6 mb-4"><div class="card"><div class="card-header"><h5>Recent Activity</h5></div>
+                    <div class="card-body"><ul class="list-group list-group-flush"><li class="list-group-item">New user registered</li><li class="list-group-item">Order #1234 completed</li></ul></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>.sidebar{min-height:100vh;}.sidebar .nav-link.active{background:#dc3545;border-radius:5px;}</style>
+{% endblock %}

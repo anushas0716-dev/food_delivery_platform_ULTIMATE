@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}My Favorites{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">My Favorite Restaurants</h1>
+
+    <div class="row">
+        {% if favorites %}
+            {% for favorite in favorites %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <img src="{{ favorite.restaurant.image_url or 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=200&fit=crop' }}" 
+                         class="card-img-top" alt="{{ favorite.restaurant.name }}" style="height: 200px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ favorite.restaurant.name }}</h5>
+                        <p class="card-text text-muted small">{{ favorite.restaurant.cuisine_type or 'Various' }}</p>
+                        <p class="card-text small">{{ favorite.restaurant.description or 'Delicious food delivered to your door' }}</p>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-warning">
+                                {% for i in range(5) %}
+                                    {% if i < favorite.restaurant.rating|int %}★{% else %}☆{% endif %}
+                                {% endfor %}
+                                {{ favorite.restaurant.rating }}
+                            </span>
+                            <span class="badge {% if favorite.restaurant.is_open %}bg-success{% else %}bg-danger{% endif %}">
+                                {% if favorite.restaurant.is_open %}Open{% else %}Closed{% endif %}
+                            </span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('web.restaurant_detail', id=favorite.restaurant.id) }}" 
+                               class="btn btn-danger btn-sm flex-grow-1">View Menu</a>
+                            <button onclick="removeFavorite({{ favorite.restaurant.id }})" 
+                                    class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-heart-broken"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <h4>No favorites yet</h4>
+                    <p>Start adding your favorite restaurants to see them here!</p>
+                    <a href="{{ url_for('web.browse_restaurants') }}" class="btn btn-primary mt-2">
+                        Browse Restaurants
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function removeFavorite(restaurantId) {
+    if (confirm('Remove from favorites?')) {
+        fetch(`/favorite/toggle/${restaurantId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'removed') {
+                location.reload();
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

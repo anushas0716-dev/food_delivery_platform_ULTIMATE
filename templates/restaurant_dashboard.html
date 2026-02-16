@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Restaurant Dashboard{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-3 col-lg-2 bg-light sidebar py-4">
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link active" href="#orders"><i class="fas fa-list"></i> Orders</a></li>
+                <li class="nav-item"><a class="nav-link" href="#menu"><i class="fas fa-utensils"></i> Menu Management</a></li>
+                <li class="nav-item"><a class="nav-link" href="#analytics"><i class="fas fa-chart-line"></i> Analytics</a></li>
+                <li class="nav-item"><a class="nav-link" href="#profile"><i class="fas fa-store"></i> Restaurant Profile</a></li>
+            </ul>
+        </div>
+        <div class="col-md-9 col-lg-10 px-4 py-4">
+            <h1 class="h2 mb-4">Restaurant Dashboard</h1>
+            <div class="row mb-4">
+                <div class="col-md-3"><div class="card bg-info text-white"><div class="card-body"><h5>New Orders</h5><h2>8</h2></div></div></div>
+                <div class="col-md-3"><div class="card bg-success text-white"><div class="card-body"><h5>Completed</h5><h2>45</h2></div></div></div>
+                <div class="col-md-3"><div class="card bg-warning text-white"><div class="card-body"><h5>Revenue</h5><h2>₹12,500</h2></div></div></div>
+                <div class="col-md-3"><div class="card bg-danger text-white"><div class="card-body"><h5>Rating</h5><h2>4.5★</h2></div></div></div>
+            </div>
+            <div class="card"><div class="card-header"><h5>Pending Orders</h5></div>
+                <div class="card-body"><table class="table"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Action</th></tr></thead>
+                <tbody><tr><td>#ORD101</td><td>John Doe</td><td>2 items</td><td>₹599</td><td><button class="btn btn-sm btn-success">Accept</button> <button class="btn btn-sm btn-danger">Reject</button></td></tr></tbody></table></div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>.sidebar{min-height:100vh;}.sidebar .nav-link{color:#333;padding:12px 20px;}.sidebar .nav-link:hover,.sidebar .nav-link.active{background:#dc3545;color:white;border-radius:5px;}</style>
+{% endblock %}

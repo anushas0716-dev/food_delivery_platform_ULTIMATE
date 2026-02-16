@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">My Orders</h1>
+
+    <!-- Filter -->
+    <div class="mb-4">
+        <div class="btn-group" role="group">
+            <a href="{{ url_for('web.my_orders') }}" 
+               class="btn btn-outline-primary {% if not status_filter %}active{% endif %}">All</a>
+            <a href="{{ url_for('web.my_orders', status='pending') }}" 
+               class="btn btn-outline-primary {% if status_filter == 'pending' %}active{% endif %}">Pending</a>
+            <a href="{{ url_for('web.my_orders', status='confirmed') }}" 
+               class="btn btn-outline-primary {% if status_filter == 'confirmed' %}active{% endif %}">Confirmed</a>
+            <a href="{{ url_for('web.my_orders', status='out_for_delivery') }}" 
+               class="btn btn-outline-primary {% if status_filter == 'out_for_delivery' %}active{% endif %}">In Transit</a>
+            <a href="{{ url_for('web.my_orders', status='delivered') }}" 
+               class="btn btn-outline-primary {% if status_filter == 'delivered' %}active{% endif %}">Delivered</a>
+        </div>
+    </div>
+
+    <!-- Orders List -->
+    {% if orders %}
+        {% for order in orders %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-2">
+                        <h6 class="text-muted mb-0">Order #</h6>
+                        <strong>{{ order.order_number }}</strong>
+                    </div>
+                    <div class="col-md-3">
+                        <h6 class="text-muted mb-0">Restaurant</h6>
+                        <strong>{{ order.restaurant.name }}</strong>
+                    </div>
+                    <div class="col-md-2">
+                        <h6 class="text-muted mb-0">Items</h6>
+                        <strong>{{ order.items|length }} items</strong>
+                    </div>
+                    <div class="col-md-2">
+                        <h6 class="text-muted mb-0">Total</h6>
+                        <strong>₹{{ order.final_amount }}</strong>
+                    </div>
+                    <div class="col-md-2">
+                        <span class="badge 
+                            {% if order.status == 'delivered' %}bg-success
+                            {% elif order.status in ['out_for_delivery', 'ready'] %}bg-warning
+                            {% elif order.status in ['confirmed', 'preparing'] %}bg-info
+                            {% elif order.status == 'cancelled' %}bg-danger
+                            {% else %}bg-secondary{% endif %}">
+                            {{ order.status|replace('_', ' ')|title }}
+                        </span>
+                    </div>
+                    <div class="col-md-1">
+                        <a href="{{ url_for('web.track_order', order_id=order.id) }}" 
+                           class="btn btn-sm btn-primary">Track</a>
+                    </div>
+                </div>
+                
+                <hr class="my-2">
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <small class="text-muted">
+                            <i class="fas fa-clock"></i> 
+                            Ordered on {{ order.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Order Items Preview -->
+                <div class="mt-2">
+                    <small class="text-muted">Items: </small>
+                    {% for item in order.items[:3] %}
+                        <small>{{ item.menu_item.name }}{% if item.quantity > 1 %} (x{{ item.quantity }}){% endif %}{% if not loop.last %}, {% endif %}</small>
+                    {% endfor %}
+                    {% if order.items|length > 3 %}
+                        <small class="text-muted">and {{ order.items|length - 3 }} more...</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-info text-center">
+            <h4>No orders found</h4>
+            <p>{% if status_filter %}Try a different filter or {% endif %}Start ordering from your favorite restaurants!</p>
+            <a href="{{ url_for('web.browse_restaurants') }}" class="btn btn-primary mt-2">
+                Browse Restaurants
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

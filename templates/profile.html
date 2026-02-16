@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0">My Profile</h3>
+                    <a href="{{ url_for('web.edit_profile') }}" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-12 text-center">
+                            <div class="avatar-circle mb-3">
+                                <span class="initials">{{ user.name[0].upper() }}</span>
+                            </div>
+                            <h4>{{ user.name }}</h4>
+                            <p class="text-muted">{{ user.role|title }} Account</p>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Email Address</label>
+                            <p class="lead">{{ user.email }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Phone Number</label>
+                            <p class="lead">{{ user.phone or 'Not provided' }}</p>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Role</label>
+                            <p class="lead">
+                                <span class="badge bg-primary">{{ user.role|title }}</span>
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Member Since</label>
+                            <p class="lead">{{ user.created_at.strftime('%B %d, %Y') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Statistics -->
+            {% if user.role == 'customer' %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Account Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4 mb-3">
+                            <h3 class="text-primary">{{ user.orders|length }}</h3>
+                            <p class="text-muted">Total Orders</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <h3 class="text-success">{{ user.favorites|length }}</h3>
+                            <p class="text-muted">Favorite Restaurants</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <h3 class="text-warning">{{ user.addresses|length }}</h3>
+                            <p class="text-muted">Saved Addresses</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-circle {
+    width: 120px;
+    height: 120px;
+    background-color: #dc3545;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatar-circle .initials {
+    font-size: 48px;
+    color: white;
+    font-weight: bold;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Restaurant Header -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <img src="{{ restaurant.image_url or 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=300&fit=crop' }}" 
+                     class="card-img-top" alt="{{ restaurant.name }}" style="height: 250px; object-fit: cover;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h2 class="card-title">{{ restaurant.name }}</h2>
+                            <p class="text-muted">{{ restaurant.cuisine_type or 'Restaurant' }}</p>
+                            <p>{{ restaurant.description }}</p>
+                            <p class="text-muted"><i class="fas fa-map-marker-alt"></i> {{ restaurant.address }}</p>
+                        </div>
+                        <div class="text-end">
+                            <div class="mb-2">
+                                <span class="text-warning fs-4">
+                                    {% for i in range(5) %}
+                                        {% if i < restaurant.rating|int %}★{% else %}☆{% endif %}
+                                    {% endfor %}
+                                </span>
+                                <span class="text-muted">{{ restaurant.rating }}</span>
+                            </div>
+                            <button class="btn btn-outline-danger" onclick="toggleFavorite({{ restaurant.id }})">
+                                <i class="fas fa-heart {% if is_favorite %}text-danger{% endif %}" id="favorite-icon"></i>
+                                <span id="favorite-text">{% if is_favorite %}Remove from{% else %}Add to{% endif %} Favorites</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu Section -->
+    <h3 class="mb-3">Menu</h3>
+    <div class="row">
+        {% if menu_items %}
+            {% for item in menu_items %}
+            <div class="col-md-6 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h5 class="card-title">
+                                    {{ item.name }}
+                                    {% if item.is_vegetarian %}<span class="badge bg-success">Veg</span>{% endif %}
+                                </h5>
+                                <p class="card-text text-muted small">{{ item.description }}</p>
+                                <p class="card-text"><strong>₹{{ item.price }}</strong></p>
+                            </div>
+                            {% if item.image_url %}
+                            <img src="{{ item.image_url }}" alt="{{ item.name }}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px;">
+                            {% endif %}
+                        </div>
+                        <button class="btn btn-sm btn-danger mt-2">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <p>No menu items available at the moment.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function toggleFavorite(restaurantId) {
+    fetch(`/favorite/toggle/${restaurantId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        const icon = document.getElementById('favorite-icon');
+        const text = document.getElementById('favorite-text');
+        
+        if (data.status === 'added') {
+            icon.classList.add('text-danger');
+            text.textContent = 'Remove from Favorites';
+        } else {
+            icon.classList.remove('text-danger');
+            text.textContent = 'Add to Favorites';
+        }
+    });
+}
+</script>
+{% endblock %}

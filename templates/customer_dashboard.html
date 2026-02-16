@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 bg-light sidebar py-4">
+            <div class="position-sticky">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('web.customer_dashboard') }}">
+                            <i class="fas fa-shopping-bag"></i> My Orders
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('web.browse_restaurants') }}">
+                            <i class="fas fa-store"></i> Browse Restaurants
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('web.my_favorites') }}">
+                            <i class="fas fa-heart"></i> Favorites
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('web.my_addresses') }}">
+                            <i class="fas fa-map-marker-alt"></i> Addresses
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('web.my_profile') }}">
+                            <i class="fas fa-user"></i> Profile
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 px-4 py-4">
+            <h1 class="h2 mb-4">Welcome, {{ session.user_name }}!</h1>
+            
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Orders</h5>
+                            <h2 class="mb-0">{{ total_orders }}</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Completed</h5>
+                            <h2 class="mb-0">{{ completed_orders }}</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">In Progress</h5>
+                            <h2 class="mb-0">{{ in_progress_orders }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Recent Orders</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Restaurant</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if orders %}
+                                    {% for order in orders %}
+                                    <tr>
+                                        <td>#{{ order.order_number }}</td>
+                                        <td>{{ order.restaurant.name }}</td>
+                                        <td>{{ order.items|length }} items</td>
+                                        <td>₹{{ order.final_amount }}</td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if order.status == 'delivered' %}bg-success
+                                                {% elif order.status in ['out_for_delivery', 'ready'] %}bg-warning
+                                                {% elif order.status in ['confirmed', 'preparing'] %}bg-info
+                                                {% elif order.status == 'cancelled' %}bg-danger
+                                                {% else %}bg-secondary{% endif %}">
+                                                {{ order.status|replace('_', ' ')|title }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('web.track_order', order_id=order.id) }}" class="btn btn-sm btn-primary">Track</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">
+                                            No orders yet. <a href="{{ url_for('web.browse_restaurants') }}">Start ordering!</a>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Popular Restaurants -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Popular Restaurants Near You</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% if restaurants %}
+                            {% for restaurant in restaurants[:3] %}
+                            <div class="col-md-4 mb-3">
+                                <div class="card">
+                                    <img src="{{ restaurant.image_url or 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&h=200&fit=crop' }}" 
+                                         class="card-img-top" alt="{{ restaurant.name }}" style="height: 150px; object-fit: cover;">
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ restaurant.name }}</h6>
+                                        <p class="card-text small">{{ restaurant.cuisine_type or 'Various' }}</p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-warning">
+                                                {% for i in range(5) %}
+                                                    {% if i < restaurant.rating|int %}★{% else %}☆{% endif %}
+                                                {% endfor %}
+                                                {{ restaurant.rating }}
+                                            </span>
+                                            <a href="{{ url_for('web.restaurant_detail', id=restaurant.id) }}" class="btn btn-sm btn-danger">Order Now</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="col-12 text-center text-muted py-4">
+                                <p>No restaurants available at the moment.</p>
+                                <p><small>Check back later or contact support.</small></p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% if restaurants|length > 3 %}
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('web.browse_restaurants') }}" class="btn btn-outline-primary">View All Restaurants</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.sidebar {
+    min-height: 100vh;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+}
+
+.sidebar .nav-link {
+    color: #333;
+    padding: 12px 20px;
+    margin-bottom: 5px;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+    background-color: #dc3545;
+    color: white;
+    border-radius: 5px;
+}
+
+.sidebar .nav-link i {
+    margin-right: 10px;
+}
+</style>
+{% endblock %}

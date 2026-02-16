@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}My Addresses{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>My Addresses</h1>
+        <a href="{{ url_for('web.add_address') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Address
+        </a>
+    </div>
+
+    <div class="row">
+        {% if addresses %}
+            {% for address in addresses %}
+            <div class="col-md-6 mb-3">
+                <div class="card {% if address.is_default %}border-primary{% endif %}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title">
+                                <i class="fas fa-map-marker-alt text-danger"></i> {{ address.label }}
+                                {% if address.is_default %}
+                                <span class="badge bg-primary">Default</span>
+                                {% endif %}
+                            </h5>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('web.edit_address', id=address.id) }}" class="btn btn-outline-primary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('web.delete_address', id=address.id) }}" style="display: inline;" 
+                                      onsubmit="return confirm('Are you sure you want to delete this address?');">
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        <p class="card-text">
+                            {{ address.address_line1 }}<br>
+                            {% if address.address_line2 %}{{ address.address_line2 }}<br>{% endif %}
+                            {{ address.city }}, {{ address.state }} - {{ address.pincode }}<br>
+                            {% if address.landmark %}<small class="text-muted">Landmark: {{ address.landmark }}</small><br>{% endif %}
+                            {% if address.phone %}<small class="text-muted">Phone: {{ address.phone }}</small>{% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <h4>No addresses saved</h4>
+                    <p>Add your first delivery address to get started!</p>
+                    <a href="{{ url_for('web.add_address') }}" class="btn btn-primary mt-2">Add Address</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

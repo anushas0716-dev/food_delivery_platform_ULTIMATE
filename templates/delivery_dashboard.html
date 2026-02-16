@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Delivery Dashboard{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-3 col-lg-2 bg-light sidebar py-4">
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link active" href="#available"><i class="fas fa-box"></i> Available Orders</a></li>
+                <li class="nav-item"><a class="nav-link" href="#active"><i class="fas fa-motorcycle"></i> Active Deliveries</a></li>
+                <li class="nav-item"><a class="nav-link" href="#history"><i class="fas fa-history"></i> History</a></li>
+                <li class="nav-item"><a class="nav-link" href="#earnings"><i class="fas fa-wallet"></i> Earnings</a></li>
+            </ul>
+        </div>
+        <div class="col-md-9 col-lg-10 px-4 py-4">
+            <h1 class="h2 mb-4">Delivery Partner Dashboard</h1>
+            <div class="row mb-4">
+                <div class="col-md-3"><div class="card bg-primary text-white"><div class="card-body"><h5>Today's Deliveries</h5><h2>12</h2></div></div></div>
+                <div class="col-md-3"><div class="card bg-success text-white"><div class="card-body"><h5>Earnings Today</h5><h2>₹980</h2></div></div></div>
+                <div class="col-md-3"><div class="card bg-warning text-white"><div class="card-body"><h5>Active Orders</h5><h2>2</h2></div></div></div>
+                <div class="col-md-3"><div class="card bg-info text-white"><div class="card-body"><h5>Rating</h5><h2>4.8★</h2></div></div></div>
+            </div>
+            <div class="card mb-4"><div class="card-header"><h5>Available Orders</h5></div>
+                <div class="card-body"><div class="list-group">
+                    <div class="list-group-item"><div class="d-flex justify-content-between"><div><strong>Order #1234</strong><br><small>Pizza Paradise → 2.5 km away</small></div><div><span class="badge bg-success">₹80</span><br><button class="btn btn-sm btn-primary mt-1">Accept</button></div></div></div>
+                </div></div>
+            </div>
+            <div class="card"><div class="card-header"><h5>Active Deliveries</h5></div>
+                <div class="card-body"><div class="alert alert-info">Pick up Order #5678 from Burger House<br><button class="btn btn-sm btn-success mt-2">Picked Up</button></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>.sidebar{min-height:100vh;}.sidebar .nav-link{color:#333;padding:12px 20px;}.sidebar .nav-link:hover,.sidebar .nav-link.active{background:#dc3545;color:white;border-radius:5px;}</style>
+{% endblock %}
